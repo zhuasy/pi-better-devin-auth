@@ -132,7 +132,7 @@ describe('quota formatting', () => {
     );
     assert.equal(
       left,
-      '<syntaxFunction>↑708k</syntaxFunction> <syntaxKeyword>↓51k</syntaxKeyword> <accent>R7.3M</accent> <success>CH98.8%</success> <syntaxNumber>$3.111</syntaxNumber><dim> (sub)</dim> <success>16.5%/1.0M</success> <dim>│</dim> <b><accent>Devin Max</accent></b><dim> · </dim><muted>wk </muted><success>██████ 97%</success><dim> (3d 12h)</dim><dim> · </dim><syntaxString>+$5010.00</syntaxString>',
+      '<success>◈98.8%</success> <syntaxNumber>$3.111</syntaxNumber><dim> (sub)</dim> <success>16.5%/1.0M</success> <dim>│</dim> <b><accent>Devin Max</accent></b><dim> · </dim><muted>wk </muted><success>██████ 97%</success><dim> (3d 12h)</dim><dim> · </dim><syntaxString>+$5010.00</syntaxString>',
     );
   });
 

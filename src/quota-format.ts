@@ -175,15 +175,11 @@ export function formatStatsLeft(
 ): string {
   const parts: string[] = [];
 
-  if (stats.input) parts.push(theme.fg('syntaxFunction', `↑${formatTokens(stats.input)}`));
-  if (stats.output) parts.push(theme.fg('syntaxKeyword', `↓${formatTokens(stats.output)}`));
-  if (stats.cacheRead) parts.push(theme.fg('accent', `R${formatTokens(stats.cacheRead)}`));
-  if (stats.cacheWrite) parts.push(theme.fg('warning', `W${formatTokens(stats.cacheWrite)}`));
-
+  // Cache hit rate only: the raw ↑/↓/R/W token counters crowd the line.
   if ((stats.cacheRead > 0 || stats.cacheWrite > 0) && stats.latestCacheHitRate !== undefined) {
     const chTone: StatusColor =
       stats.latestCacheHitRate >= 80 ? 'success' : stats.latestCacheHitRate >= 50 ? 'warning' : 'muted';
-    parts.push(theme.fg(chTone, `CH${stats.latestCacheHitRate.toFixed(1)}%`));
+    parts.push(theme.fg(chTone, `◈${stats.latestCacheHitRate.toFixed(1)}%`));
   }
 
   if (stats.cost > 0 || stats.usingSubscription) {
