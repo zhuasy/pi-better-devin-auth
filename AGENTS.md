@@ -18,7 +18,7 @@ src/cloud-direct/       Client for the Cognition API; knows nothing about Pi
   request.ts            Request protobuf encoding
   response.ts           Response protobuf decoding, trailer parsing
   auth.ts               GetUserJwt mint + cache
-  catalog.ts            GetCascadeModelConfigs fetch + cache
+  catalog.ts            GetCliModelConfigs fetch + cache
   metadata.ts           Metadata message sent with every RPC
   wire.ts               Protobuf primitives, Connect frame encoder/decoder
   types.ts, utils.ts    Shared types and helpers

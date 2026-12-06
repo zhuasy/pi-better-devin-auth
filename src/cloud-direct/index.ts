@@ -1,6 +1,6 @@
 /**
  * Public surface of the cloud-direct client: the three Cognition RPCs the
- * provider needs (`GetUserJwt`, `GetCascadeModelConfigs`, `GetChatMessage`).
+ * provider needs (`GetUserJwt`, `GetCliModelConfigs`, `GetChatMessage`).
  */
 
 export { streamChatEvents } from './chat.js';
@@ -25,11 +25,6 @@ export {
   type ModelCatalogEntry,
 } from './catalog.js';
 
-export {
-  getCachedQuota,
-  clearCachedQuota,
-  parseUserStatusResponse,
-  type DevinQuota,
-} from './quota.js';
+export { getCachedQuota, clearCachedQuota, parseUserStatusResponse, type DevinQuota } from './quota.js';
 
 export { DEFAULT_HOST, decodeJwtPayload } from './utils.js';

@@ -4,9 +4,15 @@
  *
  * Connect-RPC accepts plain JSON for unary calls, so we request JSON directly
  * instead of hand-decoding the ~175 KB protobuf (most of which is the model
- * catalog already fetched by `GetCascadeModelConfigs`).
+ * catalog already fetched by `GetCliModelConfigs`).
  */
 
+import {
+  DEVIN_CLI_EXTENSION_NAME,
+  DEVIN_CLI_IDE_NAME,
+  DEVIN_CLI_IDE_TYPE,
+  DEVIN_CLI_VERSION,
+} from './metadata.js';
 import { accountKey, normalizeHost, timeoutSignal, type FetchFn } from './utils.js';
 
 const QUOTA_TTL_MS = 60_000;
@@ -57,7 +63,10 @@ function boolField(obj: Record<string, unknown> | undefined, key: string): boole
   return typeof v === 'boolean' ? v : undefined;
 }
 
-function objField(obj: Record<string, unknown> | undefined, key: string): Record<string, unknown> | undefined {
+function objField(
+  obj: Record<string, unknown> | undefined,
+  key: string,
+): Record<string, unknown> | undefined {
   const v = obj?.[key];
   return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined;
 }
@@ -93,26 +102,24 @@ async function fetchQuota(
   signal: AbortSignal | undefined,
   fetchFn: FetchFn,
 ): Promise<DevinQuota> {
-  const resp = await fetchFn(
-    `${host}/exa.seat_management_pb.SeatManagementService/GetUserStatus`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Connect-Protocol-Version': '1',
-      },
-      body: JSON.stringify({
-        metadata: {
-          api_key: apiKey,
-          ide_name: 'windsurf',
-          extension_name: 'windsurf',
-          extension_version: '1.9577.27',
-          ide_version: '1.9577.27',
-        },
-      }),
-      signal: timeoutSignal(QUOTA_FETCH_TIMEOUT_MS, signal),
+  const resp = await fetchFn(`${host}/exa.seat_management_pb.SeatManagementService/GetUserStatus`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Connect-Protocol-Version': '1',
     },
-  );
+    body: JSON.stringify({
+      metadata: {
+        api_key: apiKey,
+        ide_name: DEVIN_CLI_IDE_NAME,
+        extension_name: DEVIN_CLI_EXTENSION_NAME,
+        extension_version: DEVIN_CLI_VERSION,
+        ide_version: DEVIN_CLI_VERSION,
+        ide_type: DEVIN_CLI_IDE_TYPE,
+      },
+    }),
+    signal: timeoutSignal(QUOTA_FETCH_TIMEOUT_MS, signal),
+  });
   const text = await resp.text();
   if (!resp.ok) {
     throw new Error(`GetUserStatus HTTP ${resp.status}: ${text.slice(0, 200)}`);
