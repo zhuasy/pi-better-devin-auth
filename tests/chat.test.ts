@@ -6,7 +6,15 @@ import {
   CloudChatError,
   streamChatEvents,
 } from '../src/cloud-direct/index.js';
+import {
+  buildMetadata,
+  DEVIN_CLI_EXTENSION_NAME,
+  DEVIN_CLI_IDE_NAME,
+  DEVIN_CLI_IDE_TYPE,
+  DEVIN_CLI_VERSION,
+} from '../src/cloud-direct/metadata.js';
 import { collapseSystemIntoUser } from '../src/cloud-direct/request.js';
+import { fieldString, iterFields } from '../src/cloud-direct/wire.js';
 import { collect, dataFrame, fakeCloud, msg, streamResponse, trailer } from './helpers.js';
 
 const request = { apiKey: 'key', modelUid: 'm', messages: [{ role: 'user' as const, content: 'hi' }] };
@@ -143,4 +151,20 @@ test('system messages are inlined into the following user message', () => {
       { role: 'user', content: '<system>\nS3\n</system>' },
     ],
   );
+});
+
+test('metadata identifies as Devin CLI (devin-cli / chisel) for Devin-Local-only models', () => {
+  const fields = new Map<number, string>();
+  for (const f of iterFields(buildMetadata({ apiKey: 'test-key' }))) {
+    for (const num of [1, 2, 3, 7, 12, 28]) {
+      const s = fieldString(f, num);
+      if (s !== undefined) fields.set(num, s);
+    }
+  }
+  assert.equal(fields.get(1), DEVIN_CLI_IDE_NAME);
+  assert.equal(fields.get(2), DEVIN_CLI_VERSION);
+  assert.equal(fields.get(3), 'test-key');
+  assert.equal(fields.get(7), DEVIN_CLI_VERSION);
+  assert.equal(fields.get(12), DEVIN_CLI_EXTENSION_NAME);
+  assert.equal(fields.get(28), DEVIN_CLI_IDE_TYPE);
 });

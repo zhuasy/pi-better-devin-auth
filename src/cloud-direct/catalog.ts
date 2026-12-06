@@ -1,5 +1,5 @@
 /**
- * Per-account model catalog lookup via `GetCascadeModelConfigs`.
+ * Per-account model catalog lookup via `GetCliModelConfigs`.
  *
  * Parses `exa.codeium_common_pb.ClientModelConfig`:
  *   #1  label                string
@@ -109,7 +109,7 @@ async function fetchCatalog(
   fetchFn: FetchFn,
 ): Promise<ModelCatalog> {
   const userJwt = await getCachedUserJwt(apiKey, host, fetchFn);
-  const resp = await fetchFn(`${host}/exa.api_server_pb.ApiServerService/GetCascadeModelConfigs`, {
+  const resp = await fetchFn(`${host}/exa.api_server_pb.ApiServerService/GetCliModelConfigs`, {
     method: 'POST',
     headers: UNARY_PROTO_HEADERS,
     body: new Uint8Array(encodeMessage(1, buildMetadata({ apiKey, userJwt }))),
@@ -117,7 +117,7 @@ async function fetchCatalog(
   });
   if (!resp.ok) {
     const text = await resp.text();
-    throw new Error(`GetCascadeModelConfigs HTTP ${resp.status}: ${text.slice(0, 200)}`);
+    throw new Error(`GetCliModelConfigs HTTP ${resp.status}: ${text.slice(0, 200)}`);
   }
 
   const byUid = new Map<string, ModelCatalogEntry>();
