@@ -36,6 +36,8 @@ test('a base model resolves to the variant for the requested thinking level', ()
   assert.equal(uid('claude-opus-5-5', 'minimal'), 'claude-opus-5-5-low');
   // Neon has no `max`: clamp to its strongest effort.
   assert.equal(uid('gemini-4-neon', 'max'), 'gemini-4-neon-xhigh');
+  assert.equal(uid('gpt-6-3-astra', 'xhigh'), 'gpt-6-3-astra-xhigh');
+  assert.equal(uid('gpt-6-3-astra-priority', 'max'), 'gpt-6-3-astra-max-priority');
   assert.equal(uid('gpt-6-2-astra', 'xhigh'), 'gpt-6-2-astra-xhigh');
   assert.equal(uid('gpt-6-2-sol-priority', 'high'), 'gpt-6-2-sol-high-priority');
   assert.equal(uid('swe-2-1-lightning', 'max'), 'swe-2-1-max-lightning');
@@ -55,8 +57,9 @@ test('explicit variants and unknown ids pass through unchanged', () => {
 test('fallback models cover every family and variant exactly once', () => {
   const ids = FALLBACK_MODELS.map((m) => m.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(ids.length, 11 + 4 + 10 * 5);
+  assert.equal(ids.length, 13 + 4 + 12 * 5);
   assert.ok(ids.includes('claude-fable-5-2-xhigh-fast'));
+  assert.ok(ids.includes('gpt-6-3-astra-max-priority'));
   assert.ok(ids.includes('gpt-6-2-astra-max-priority'));
   assert.ok(ids.includes('swe-2-1-high-lightning'));
 });
@@ -128,15 +131,24 @@ test('base Claude models advertise Fast where the account has a matching route',
   assert.equal(chatModel(models, 'claude-opus-5-5-fast').serviceTiers, undefined);
 });
 
-test('GPT-6.2 and SWE-2.1 base models expose Fast/Ultrafast service tiers', () => {
+test('GPT-6.2, GPT-6.3 and SWE-2.1 base models expose Fast/Ultrafast service tiers', () => {
   const models = buildLiveModels(
     catalog(
+      entry('gpt-6-3-astra-high'),
+      entry('gpt-6-3-astra-high-priority', { pricing: { input: 16, output: 80, cachedInput: 0.8 } }),
       entry('gpt-6-2-astra-high'),
       entry('gpt-6-2-astra-high-priority', { pricing: { input: 16, output: 80, cachedInput: 0.8 } }),
       entry('swe-2-1-medium'),
       entry('swe-2-1-medium-lightning', { pricing: { input: 5, output: 25, cachedInput: 0.5 } }),
     ),
   );
+  const astra63 = chatModel(models, 'gpt-6-3-astra');
+  assert.equal(astra63.serviceTiers?.[0]?.name, 'Fast');
+  assert.equal(
+    resolveFastDevinTarget(astra63, 'high', 'fast')?.target.modelUid,
+    'gpt-6-3-astra-high-priority',
+  );
+
   const astra = chatModel(models, 'gpt-6-2-astra');
   assert.equal(astra.serviceTiers?.[0]?.name, 'Fast');
   assert.equal(resolveFastDevinTarget(astra, 'high', 'fast')?.target.modelUid, 'gpt-6-2-astra-high-priority');
